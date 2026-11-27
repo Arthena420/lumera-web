@@ -74,6 +74,7 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let S=JSON.parse(localStorage.lumera||'null')||{rooms:[{id:'r1',name:'Salon',x:.04,y:.06,w:.55,h:.88},{id:'r2',name:'Chambre',x:.63,y:.06,w:.33,h:.88}],bulbs:[],scenes:[],theme:'',alpha:85};
 const save=()=>localStorage.lumera=JSON.stringify(S);
+if(typeof Android!=='undefined'&&!S.bulbs.length&&!S.seeded){S.seeded=1;S.bulbs.push({id:'E4:56:AC:3D:58:92',name:'Ampoule',room:S.rooms[0]&&S.rooms[0].id,x:.5,y:.5,on:true,lvl:100,mode:'white',mired:250,hue:30,sat:100});save()}
 const live={};          // id -> {dev,chr,q}
 let selB=new Set(),selR=null,editB=null,editR=null;
 const hsl=(h,s,l)=>`hsl(${h} ${s}% ${l}%)`;
