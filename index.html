@@ -6,10 +6,22 @@
 <title>Luméra</title>
 <style>
 :root{--bg:#05060a;--card:rgba(21,25,38,var(--a,.85));--tx:#e8ecf5;--mut:#8b93a7;--acc:#ffb347;--acc2:#ff7ac6;--line:#262c40}
-body.t-ocean{--bg:#04101a;--acc:#4dd0ff;--acc2:#6c8cff}body.t-foret{--bg:#040d08;--acc:#7ee0a3;--acc2:#c4e86b}
-body.t-violet{--bg:#0a0612;--acc:#b98cff;--acc2:#ff7ac6}body.t-braise{--bg:#120604;--acc:#ff7a45;--acc2:#ffb347}
+body.t-ocean{--bg:#04101a;--acc:#4dd0ff;--acc2:#6c8cff}
+body.t-foret{--bg:#040d08;--acc:#7ee0a3;--acc2:#c4e86b}
+body.t-violet{--bg:#0a0612;--acc:#b98cff;--acc2:#ff7ac6}
+body.t-braise{--bg:#120604;--acc:#ff7a45;--acc2:#ffb347}
+body.t-aurore{--bg:#04110f;--acc:#5af0c4;--acc2:#b98cff}
+body.t-neon{--bg:#07040f;--acc:#ff3df2;--acc2:#3df2ff}
+body.t-minuit{--bg:#02040f;--acc:#6c8cff;--acc2:#3d5afe}
+body.t-rubis{--bg:#10030a;--acc:#ff4d6d;--acc2:#ff9e7a}
+body.t-cuivre{--bg:#100904;--acc:#e0925a;--acc2:#f2c46b}
+body.t-glacier{--bg:#03090f;--acc:#9ad8ff;--acc2:#c6e6ff}
+body.t-toxique{--bg:#060d03;--acc:#b6ff3d;--acc2:#3dff9a}
+body.t-sakura{--bg:#10060b;--acc:#ff9ec8;--acc2:#ffc4a8}
+body.t-cosmos{--bg:#05020f;--acc:#8a5cff;--acc2:#3dc9ff}
+body.t-graphite{--bg:#08090b;--acc:#c9d1e0;--acc2:#8b93a7}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:manipulation}
+html,body{margin:0;height:100%;background:radial-gradient(120% 55% at 10% 0%,color-mix(in srgb,var(--acc) 24%,transparent),transparent 62%),radial-gradient(110% 50% at 100% 100%,color-mix(in srgb,var(--acc2) 20%,transparent),transparent 60%),var(--bg);background-attachment:fixed;color:var(--tx);font:15px system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:manipulation}
 #app{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
 header{display:flex;align-items:center;gap:8px;padding:10px 4px}
 h1{margin:0;font-size:20px;color:var(--acc);flex:1}
@@ -63,7 +75,7 @@ input[type=text]{background:#05060a;border:1px solid var(--line);color:#fff;bord
 <dialog id="dRoom"><h3>Pièce</h3><div class="row"><input id="rName" type="text" placeholder="Nom (ex. Salon)"></div>
  <div class="row"><button id="rDel">Supprimer</button><span style="flex:1"></span><button id="rOk" class="p">OK</button></div></dialog>
 <dialog id="dSet"><h3>Réglages</h3>
- <div class="row"><span>Thème</span><select id="theme" style="flex:1"><option value="">Ambre</option><option value="t-ocean">Océan</option><option value="t-foret">Forêt</option><option value="t-violet">Violet</option><option value="t-braise">Braise</option></select></div>
+ <div class="row"><span>Thème</span><select id="theme" style="flex:1"><option value="">Ambre</option><option value="t-ocean">Océan</option><option value="t-foret">Forêt</option><option value="t-violet">Violet</option><option value="t-braise">Braise</option><option value="t-aurore">Aurore</option><option value="t-neon">Néon</option><option value="t-minuit">Minuit</option><option value="t-rubis">Rubis</option><option value="t-cuivre">Cuivre</option><option value="t-glacier">Glacier</option><option value="t-toxique">Toxique</option><option value="t-sakura">Sakura</option><option value="t-cosmos">Cosmos</option><option value="t-graphite">Graphite</option></select></div>
  <div class="row"><span>Transparence</span><input id="alpha" type="range" min="30" max="100" value="85"></div>
  <p style="color:var(--mut);font-size:12px">Sur iPhone : ouvre cette page dans l'app gratuite <b>Bluefy</b> (Safari ne gère pas le Bluetooth). Rien à réinstaller.</p>
  <div class="row"><span style="flex:1"></span><button id="sOk" class="p">Fermer</button></div></dialog>
