@@ -71,7 +71,7 @@ input[type=text]{background:#05060a;border:1px solid var(--line);color:#fff;bord
 <dialog id="dBulb"><h3>Ampoule</h3><div class="row"><input id="bName" type="text" placeholder="Nom"></div>
  <div class="row"><select id="bRoomSel" style="flex:1"></select></div>
  <div class="row"><button id="bReco">Reconnecter</button><button id="bDel">Supprimer</button><span style="flex:1"></span><button id="bOk" class="p">OK</button></div></dialog>
-<dialog id="dScan"><h3>Ajouter une ampoule</h3><div id="scanList"></div><div class="row"><span style="flex:1"></span><button onclick="Android.stopScan();dScan.close()">Fermer</button></div></dialog>
+<dialog id="dScan"><h3>Ajouter une ampoule</h3><div id="scanN" style="color:var(--mut);font-size:12px;margin-bottom:6px"></div><div id="scanList" style="max-height:55vh;overflow:auto"></div><div class="row"><span style="flex:1"></span><button onclick="Android.stopScan();dScan.close()">Fermer</button></div></dialog>
 <dialog id="dRoom"><h3>Pièce</h3><div class="row"><input id="rName" type="text" placeholder="Nom (ex. Salon)"></div>
  <div class="row"><button id="rDel">Supprimer</button><span style="flex:1"></span><button id="rOk" class="p">OK</button></div></dialog>
 <dialog id="dSet"><h3>Réglages</h3>
@@ -152,12 +152,18 @@ function change(fn,send_){const t=targets();t.forEach(b=>{fn(b);send_(b)});save(
 
 /* ---------- Pont Android ---------- */
 const found={};
-function openScan(){found.x=1;Object.keys(found).forEach(k=>delete found[k]);$('scanList').innerHTML='<div style="color:var(--mut)">Recherche… allume tes ampoules.</div>';$('dScan').showModal();Android.scan()}
-window.onScan=(id,name,rssi)=>{if(found[id])return;found[id]=1;if($('scanList').firstChild&&$('scanList').firstChild.style)$('scanList').innerHTML='';
-  const b=document.createElement('button');b.style.cssText='display:block;width:100%;margin:6px 0;text-align:left';b.textContent='💡 '+(name||'Ampoule')+'  ·  '+id.slice(-5)+'  ·  '+rssi+' dBm';
-  b.onclick=()=>{Android.stopScan();$('dScan').close();msg('Connexion…');
-    if(!bulb(id)){const r=S.rooms[0];S.bulbs.push({id,name:name||'Ampoule',room:r?.id,x:.5,y:.5,on:true,lvl:100,mode:'white',mired:250,hue:30,sat:100})}
-    fresh.add(id);save();selB=new Set([id]);draw();Android.connect(id)};(name||'').startsWith('★')?$('scanList').prepend(b):$('scanList').appendChild(b)};
+function renderScan(){const L=$('scanList');const arr=Object.values(found).sort((x,y)=>(y.star-x.star)||(y.rssi-x.rssi));
+  $('scanN').textContent=arr.length+' appareil(s) Bluetooth vus';L.innerHTML='';
+  if(!arr.length)L.innerHTML='<div style="color:var(--mut)">Recherche… allume l\'ampoule, active Bluetooth et Localisation.</div>';
+  arr.forEach(d=>{const b=document.createElement('button');b.style.cssText='display:block;width:100%;margin:6px 0;text-align:left';
+    b.textContent=(d.star?'💡 ':'📡 ')+d.name+'  ·  '+d.id.slice(-8)+'  ·  '+d.rssi+' dBm';
+    b.onclick=()=>{Android.stopScan();$('dScan').close();msg('Connexion…');const id=d.id;
+      if(!bulb(id)){const r=S.rooms[0];S.bulbs.push({id,name:d.name.replace('★ ','')||'Ampoule',room:r?.id,x:.5,y:.5,on:true,lvl:100,mode:'white',mired:250,hue:30,sat:100})}
+      fresh.add(id);save();selB=new Set([id]);draw();Android.connect(id)};L.appendChild(b)})}
+function openScan(){Object.keys(found).forEach(k=>delete found[k]);renderScan();$('dScan').showModal();Android.scan()}
+let scanT=0;
+window.onScan=(id,name,rssi)=>{found[id]={id,name:name||'Appareil',rssi,star:name.startsWith('★')?1:0};clearTimeout(scanT);scanT=setTimeout(renderScan,400)};
+window.onScanErr=t=>{$('scanN').textContent='Erreur : '+t};
 window.onConn=(id,ok)=>{live[id]=ok?{chr:{}}:null;if(ok){const b=bulb(id);if(fresh.has(id)){fresh.delete(id);[0,1,0,1].forEach((v,i)=>setTimeout(()=>Android.write(id,hex(pkt([0,0,0x10,1,3,v,0,0]))),600*i));setTimeout(()=>{if(b)apply(b)},2600);msg('Clignote : est-ce la bonne ampoule ?')}else{if(b)apply(b);msg('Connectée ✔')}}else msg('Ampoule injoignable');draw()};
 window.onDisc=id=>{live[id]=null;draw()};
 
