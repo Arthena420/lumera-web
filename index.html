@@ -59,6 +59,7 @@ input[type=text]{background:#05060a;border:1px solid var(--line);color:#fff;bord
 <dialog id="dBulb"><h3>Ampoule</h3><div class="row"><input id="bName" type="text" placeholder="Nom"></div>
  <div class="row"><select id="bRoomSel" style="flex:1"></select></div>
  <div class="row"><button id="bReco">Reconnecter</button><button id="bDel">Supprimer</button><span style="flex:1"></span><button id="bOk" class="p">OK</button></div></dialog>
+<dialog id="dScan"><h3>Ajouter une ampoule</h3><div id="scanList"></div><div class="row"><span style="flex:1"></span><button onclick="Android.stopScan();dScan.close()">Fermer</button></div></dialog>
 <dialog id="dRoom"><h3>Pièce</h3><div class="row"><input id="rName" type="text" placeholder="Nom (ex. Salon)"></div>
  <div class="row"><button id="rDel">Supprimer</button><span style="flex:1"></span><button id="rOk" class="p">OK</button></div></dialog>
 <dialog id="dSet"><h3>Réglages</h3>
@@ -83,8 +84,11 @@ function msg(t){$('msg').textContent=t}
 
 /* ---------- Bluetooth ---------- */
 const pkt=a=>new Uint8Array(a);
+const NAT=typeof Android!=='undefined';
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function send(id,bytes){
   const l=live[id];if(!l||!l.chr)return false;
+  if(NAT){Android.write(id,hex(bytes));return true}
   l.q=(l.q||Promise.resolve()).then(async()=>{
     try{ if(l.chr.writeValueWithResponse)await l.chr.writeValueWithResponse(bytes);else await l.chr.writeValue(bytes);}
     catch(e){try{await l.chr.writeValueWithoutResponse(bytes)}catch(e2){l.chr=null;draw();msg('Perdu : '+(bulb(id)?.name||id))}}
@@ -99,6 +103,7 @@ async function attach(dev){
   return dev.id;
 }
 async function addBulb(){
+  if(NAT){openScan();return}
   if(!navigator.bluetooth){msg('Bluetooth Web indisponible : utilise Bluefy (iPhone) ou Edge/Chrome.');return}
   try{
     const dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}],optionalServices:[SVC]});
@@ -109,6 +114,7 @@ async function addBulb(){
 }
 async function reconnect(id){
   const b=bulb(id);msg('Reconnexion…');
+  if(NAT){Android.connect(id);return}
   try{ if(navigator.bluetooth.getDevices){const d=(await navigator.bluetooth.getDevices()).find(x=>x.id===id);if(d){await attach(d);draw();msg('Reconnectée ✔');return}}
        const dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}],optionalServices:[SVC]});
        const nid=await attach(dev);
@@ -116,6 +122,7 @@ async function reconnect(id){
   }catch(e){msg('Échec : '+e.message)}
 }
 async function autoReconnect(){
+  if(NAT){S.bulbs.forEach(b=>Android.connect(b.id));return}
   if(!navigator.bluetooth||!navigator.bluetooth.getDevices)return;
   try{for(const d of await navigator.bluetooth.getDevices()){ if(bulb(d.id))attach(d).then(draw).catch(()=>{}) }}catch(e){}
 }
@@ -128,6 +135,17 @@ function apply(b,full){ // pousse l'état complet d'une ampoule
 }
 function targets(){return [...selB].map(bulb).filter(Boolean)}
 function change(fn,send_){const t=targets();t.forEach(b=>{fn(b);send_(b)});save();draw()}
+
+/* ---------- Pont Android ---------- */
+const found={};
+function openScan(){found.x=1;Object.keys(found).forEach(k=>delete found[k]);$('scanList').innerHTML='<div style="color:var(--mut)">Recherche… allume tes ampoules.</div>';$('dScan').showModal();Android.scan()}
+window.onScan=(id,name,rssi)=>{if(found[id])return;found[id]=1;if($('scanList').firstChild&&$('scanList').firstChild.style)$('scanList').innerHTML='';
+  const b=document.createElement('button');b.style.cssText='display:block;width:100%;margin:6px 0;text-align:left';b.textContent='💡 '+(name||'Ampoule')+'  ·  '+id.slice(-5)+'  ·  '+rssi+' dBm';
+  b.onclick=()=>{Android.stopScan();$('dScan').close();msg('Connexion…');
+    if(!bulb(id)){const r=S.rooms[0];S.bulbs.push({id,name:name||'Ampoule',room:r?.id,x:.5,y:.5,on:true,lvl:100,mode:'white',mired:250,hue:30,sat:100})}
+    save();selB=new Set([id]);draw();Android.connect(id)};$('scanList').appendChild(b)};
+window.onConn=(id,ok)=>{live[id]=ok?{chr:{}}:null;if(ok){const b=bulb(id);if(b)apply(b);msg('Connectée ✔')}else msg('Ampoule injoignable');draw()};
+window.onDisc=id=>{live[id]=null;draw()};
 
 /* ---------- Rendu ---------- */
 function draw(){
